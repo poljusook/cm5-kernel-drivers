@@ -60,4 +60,7 @@ RUN set -eu; bad=0; \
     for f in $(find /usr/lib/linux-kbuild-${KVER}+rpt -type f); do \
         if file "$f" | grep -q 'ELF.*ARM aarch64'; then echo "foreign: $f"; bad=1; fi; \
     done; exit $bad
+# Device tree overlay compiler (overlays/*.dts -> *.dtbo).
+RUN apt-get update && apt-get install -y --no-install-recommends device-tree-compiler \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /src

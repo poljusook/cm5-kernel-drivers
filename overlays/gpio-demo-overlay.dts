@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Device tree overlay for modules/gpio-demo on the Raspberry Pi CM5 / Pi 5
+ * 40-pin header (RP1 GPIO bank).
+ *
+ *   LED     GPIO17 (header pin 11), active high: GPIO -> resistor -> LED -> GND
+ *   Button  GPIO27 (header pin 13), active low, internal pull-up: button to GND
+ *
+ * config.txt:  dtoverlay=gpio-demo[,led_gpio=N][,button_gpio=N][,blink_ms=N]
+ */
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+
+/ {
+	compatible = "brcm,bcm2712";
+
+	fragment@0 {
+		target = <&gpio>;
+		__overlay__ {
+			gpio_demo_pins: gpio_demo_pins {
+				brcm,pins = <17 27>;
+				brcm,function = <1 0>;	/* 17 output, 27 input */
+				brcm,pull = <0 2>;	/* 17 none, 27 pull-up */
+			};
+		};
+	};
+
+	fragment@1 {
+		target-path = "/";
+		__overlay__ {
+			gpio_demo: gpio-demo {
+				compatible = "cm5kd,gpio-demo";
+				pinctrl-names = "default";
+				pinctrl-0 = <&gpio_demo_pins>;
+				led-gpios = <&gpio 17 GPIO_ACTIVE_HIGH>;
+				button-gpios = <&gpio 27 GPIO_ACTIVE_LOW>;
+				blink-interval-ms = <500>;
+				status = "okay";
+			};
+		};
+	};
+
+	__overrides__ {
+		led_gpio = <&gpio_demo>, "led-gpios:4",
+			   <&gpio_demo_pins>, "brcm,pins:0";
+		button_gpio = <&gpio_demo>, "button-gpios:4",
+			      <&gpio_demo_pins>, "brcm,pins:4";
+		blink_ms = <&gpio_demo>, "blink-interval-ms:0";
+	};
+};
